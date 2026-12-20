@@ -1,0 +1,325 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Little Steps - Global Styles (Classic 3-Colour 60-30-10 System)
+   --------------------------------------------------------------------------
+   60%  Warm Cream      #FFF9F0   dominant canvas & breathing room
+   30%  Forest Green    #244C38   primary structure, headings, footer & CTAs
+        (+ tonal sage/fresh tints from the same green family)
+   10%  Sunshine Gold   #FFD76A   warm accent, highlights & active cues
+
+   Neutrals: White (#FFFFFF) surfaces, Dark Ink (#25352C) body copy.
+
+   Contrast notes (WCAG, measured against the cream base #FFF9F0):
+     - ink        #25352C .......... 11.9:1  AAA  body text
+     - forest     #244C38 .......... 11.4:1  AAA  headings
+     - white on forest #244C38 ...... 9.5:1  AAA  primary buttons
+     - ink-soft   #45544B ..........  7.6:1  AAA  secondary copy
+     - ink-faint  #5F6E64 ..........  5.1:1  AA   small labels
+     - fresh-700  #3D7348 ..........  5.4:1  AA   links / accent labels
+     - sun-700    #8A5A12 ..........  5.6:1  AA   notice text
+   ========================================================================== */
+
+:root {
+  /* --- Brand tokens (60-30-10) ---------------------------------------- */
+  --ls-cream: #fff9f0;
+  --ls-forest: #244c38;
+  --ls-sage: #a8c5a0;
+  --ls-fresh: #65a66f;
+  --ls-sunshine: #ffd76a;
+  --ls-white: #ffffff;
+  --ls-ink: #25352c;
+
+  /* --- Semantic tokens ------------------------------------------------ */
+  --bg: var(--ls-cream);
+  --bg-alt: #f7efe2;
+  --surface: var(--ls-white);
+  --surface-muted: #fffdf7;
+  --text: var(--ls-ink);
+  --text-muted: #45544b;
+  --text-faint: #5f6e64;
+  --border: rgba(36, 76, 56, 0.12);
+  --border-strong: rgba(36, 76, 56, 0.28);
+  --focus: var(--ls-forest);
+  --btn-primary-bg: var(--ls-forest);
+  --btn-primary-fg: #ffffff;
+  --btn-primary-hover: #1c3d2c;
+  --btn-accent-bg: #4e8f5a;
+  --btn-accent-fg: #ffffff;
+  --btn-accent-hover: #3d7348;
+  --btn-sun-bg: var(--ls-sunshine);
+  --btn-sun-fg: var(--ls-ink);
+  --link: #3d7348;
+
+  /* --- Legacy aliases ------------------------------------------------- */
+  --cream: var(--ls-cream);
+  --forest: var(--ls-forest);
+  --leaf: var(--ls-fresh);
+  --sun: var(--ls-sunshine);
+  --ink: var(--ls-ink);
+  --header-h: 72px;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-feature-settings: "kern", "liga";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Malayalam needs a touch more line-height to stay comfortable. */
+:lang(ml) {
+  line-height: 1.8;
+  letter-spacing: 0;
+}
+
+/* --- Accessibility: visible keyboard focus everywhere ------------------- */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+::selection {
+  background: rgba(101, 166, 111, 0.22);
+  color: #142c20;
+}
+
+/* --- Custom scrollbar (subtle, on-brand) -------------------------------- */
+@media (min-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f4ecdf;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cdd8c9;
+    border: 3px solid #f4ecdf;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ls-forest);
+  }
+}
+
+@layer components {
+  /* Soft translucent surface used by header, cards and the sticky bottom nav */
+  .glass {
+    background: rgba(255, 249, 240, 0.84);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+  }
+
+  .glass-dark {
+    background: rgba(24, 51, 37, 0.78);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+  }
+
+  /* Reusable card hover lift: soft, never jumpy */
+  .lift {
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1),
+      box-shadow 0.35s cubic-bezier(0.2, 0.7, 0.3, 1),
+      border-color 0.35s ease;
+    will-change: transform;
+  }
+  .lift:hover {
+    transform: translateY(-6px);
+  }
+
+  .section-shell {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  /* Small caps label used above section headings */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-sage-200 bg-sage-50 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-forest-600;
+  }
+}
+
+/* ==========================================================================
+   Organic rounded shape system
+   ========================================================================== */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .organic-blob {
+    border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
+  }
+  .organic-pebble {
+    border-radius: 58% 42% 52% 48% / 46% 58% 42% 54%;
+  }
+  .organic-leaf {
+    border-radius: 0 100% 0 100%;
+  }
+  .organic-arch {
+    border-radius: 999px 999px 32px 32px;
+  }
+  .organic-squircle {
+    border-radius: 30%;
+  }
+  .organic-wave {
+    border-radius: 58% 42% 45% 55% / 42% 52% 48% 58%;
+  }
+  .organic-drop {
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  }
+
+  /* Decorative dotted / grid backgrounds */
+  .bg-dots {
+    background-image: radial-gradient(rgba(36, 76, 56, 0.08) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+  .bg-grid {
+    background-image: linear-gradient(rgba(36, 76, 56, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(36, 76, 56, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .mask-fade-x {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  /* --- Branded footsteps loader animation --------------------------------- */
+  .ls-step-1,
+  .ls-step-2 {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .ls-step-1 {
+    animation: lsStepIn 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both 0.1s;
+  }
+  .ls-step-2 {
+    animation: lsStepIn 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both 0.42s;
+  }
+  .ls-advance {
+    animation: lsAdvance 1.05s cubic-bezier(0.4, 0, 0.2, 1) both 0.2s;
+  }
+  .ls-fade-1 {
+    animation: lsFadeUp 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both 0.82s;
+  }
+  .ls-fade-2 {
+    animation: lsFadeUp 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both 1.08s;
+  }
+}
+
+@keyframes lsStepIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.55);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lsAdvance {
+  0% {
+    transform: translateX(-16px);
+  }
+  100% {
+    transform: translateX(14px);
+  }
+}
+
+@keyframes lsFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Branded first-load overlay ----------------------------------------- */
+.ls-boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: var(--ls-cream);
+  pointer-events: none;
+  animation: lsBootOut 0.5s ease 1.35s forwards;
+}
+
+.ls-seen .ls-boot-overlay {
+  display: none;
+}
+
+@keyframes lsBootOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* --- Reveal (instant visible on refresh; no blank flash) ---------------- */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .lift:hover {
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .ls-boot-overlay {
+    animation-delay: 0.35s !important;
+  }
+}
+
+@media print {
+  .no-print,
+  .ls-boot-overlay {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

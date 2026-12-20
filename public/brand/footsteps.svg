@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Little Steps footsteps">
+  <g transform="translate(3 2) scale(0.72)" fill="#244C38">
+    <ellipse cx="8" cy="7.2" rx="2.8" ry="3.2"/>
+    <ellipse cx="13" cy="5.2" rx="2.3" ry="2.6"/>
+    <ellipse cx="17.1" cy="6.6" rx="2" ry="2.3"/>
+    <ellipse cx="20.2" cy="9.3" rx="1.6" ry="1.9"/>
+    <path d="M12.3 10.8C16.2 10.8 18.6 13.9 18.6 18C18.6 23.7 16.2 28.6 12.3 28.6C8.4 28.6 6 23.7 6 18C6 13.9 8.4 10.8 12.3 10.8Z"/>
+  </g>
+  <g transform="translate(24 19) scale(0.72)" fill="#65A66F">
+    <ellipse cx="8" cy="7.2" rx="2.8" ry="3.2"/>
+    <ellipse cx="13" cy="5.2" rx="2.3" ry="2.6"/>
+    <ellipse cx="17.1" cy="6.6" rx="2" ry="2.3"/>
+    <ellipse cx="20.2" cy="9.3" rx="1.6" ry="1.9"/>
+    <path d="M12.3 10.8C16.2 10.8 18.6 13.9 18.6 18C18.6 23.7 16.2 28.6 12.3 28.6C8.4 28.6 6 23.7 6 18C6 13.9 8.4 10.8 12.3 10.8Z"/>
+  </g>
+</svg>

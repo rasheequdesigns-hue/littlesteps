@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { useI18n } from "@/components/language-provider";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { FooterSiteManager } from "@/components/admin/footer-site-manager";
 import { BrandCard } from "@/components/brand/card";
 import { BrandButton } from "@/components/brand/buttons";
 import { FootstepsIcon } from "@/components/brand/footsteps";
@@ -564,6 +565,9 @@ export default function AdminDashboardPage() {
           )}
         </BrandCard>
       </section>
+
+      {/* Footer & Site-Wide Details Manager */}
+      <FooterSiteManager />
 
       {/* One-Time Permanent Delete All (Danger Zone) */}
       <section aria-labelledby="wipe-heading" className="mt-6">

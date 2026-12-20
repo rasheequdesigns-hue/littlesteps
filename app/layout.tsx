@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { LanguageProvider } from "@/components/language-provider";
+import { SiteSettingsProvider } from "@/components/site-settings-provider";
 
 export const metadata: Metadata = {
   title: {
@@ -49,7 +50,9 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased" suppressHydrationWarning>
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <SiteSettingsProvider>{children}</SiteSettingsProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -75,3 +75,17 @@ drop policy if exists "Allow update enquiries" on public.enquiries;
 create policy "Allow update enquiries" on public.enquiries for update using (true) with check (true);
 drop policy if exists "Allow delete enquiries" on public.enquiries;
 create policy "Allow delete enquiries" on public.enquiries for delete using (true);
+
+-- 5. Site-Wide & Footer Settings (single row id = 'default')
+create table if not exists public.site_settings (
+  id text primary key default 'default',
+  settings jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.site_settings enable row level security;
+
+drop policy if exists "Allow public read site_settings" on public.site_settings;
+create policy "Allow public read site_settings" on public.site_settings for select using (true);
+drop policy if exists "Allow manage site_settings" on public.site_settings;
+create policy "Allow manage site_settings" on public.site_settings for all using (true) with check (true);

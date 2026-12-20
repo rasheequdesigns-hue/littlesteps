@@ -2,57 +2,60 @@
 
 import { Icon } from "@/components/icons";
 import { useI18n } from "@/components/language-provider";
+import { useSiteSettings } from "@/components/site-settings-provider";
 import { Reveal } from "@/components/reveal";
 import { OrganicShape } from "@/components/brand/organic";
 import { FootstepsIcon } from "@/components/brand/footsteps";
 import {
-  PHONE_IS_PLACEHOLDER,
-  SCHOOL_EMAIL,
-  SCHOOL_PHONE,
-  WHATSAPP_IS_PLACEHOLDER,
-  whatsappLink,
-} from "@/lib/site";
+  buildWhatsappUrl,
+  getMapEmbedUrl,
+  getMapLinkUrl,
+} from "@/lib/site-settings";
 
-const hoursRows = [
-  { labelKey: "footer.hours1", valueKey: "footer.hours1Value" },
-  { labelKey: "footer.hours2", valueKey: "footer.hours2Value" },
-  { labelKey: "footer.hours3", valueKey: "footer.hours3Value" },
-];
-
-/**
- * ContactSection
- * --------------
- * The Contact page body: the three ways to reach the office, the visiting
- * hours, the address and a responsive map placeholder - all wrapped in the
- * brand's organic shapes and footsteps motif.
- */
 export function ContactSection() {
   const { t } = useI18n();
+  const { settings } = useSiteSettings();
+  const addressQuery = [settings.addressLine2, settings.addressLine3]
+    .filter(Boolean)
+    .join(", ") || settings.mapPlaceholderTitle;
+  const mapEmbedSrc = getMapEmbedUrl(settings.mapUrl, addressQuery);
+  const mapOpenHref = getMapLinkUrl(settings.mapUrl, addressQuery);
 
   const channels = [
-    {
-      icon: "phone",
-      titleKey: "pages.callTitle",
-      value: SCHOOL_PHONE,
-      href: `tel:${SCHOOL_PHONE.replace(/\s/g, "")}`,
-      placeholder: PHONE_IS_PLACEHOLDER,
-    },
-    {
-      icon: "whatsapp",
-      titleKey: "pages.whatsappTitle",
-      value: t("footer.whatsappCta"),
-      href: whatsappLink(t("footer.whatsappPretext")),
-      placeholder: WHATSAPP_IS_PLACEHOLDER,
-      external: true,
-    },
-    {
-      icon: "mail",
-      titleKey: "pages.emailTitle",
-      value: SCHOOL_EMAIL,
-      href: `mailto:${SCHOOL_EMAIL}`,
-      placeholder: false,
-    },
-  ];
+    settings.phone
+      ? {
+          icon: "phone",
+          titleKey: "pages.callTitle",
+          value: settings.phone,
+          href: `tel:${settings.phone.replace(/\s/g, "")}`,
+          external: false,
+        }
+      : null,
+    settings.whatsappNumber
+      ? {
+          icon: "whatsapp",
+          titleKey: "pages.whatsappTitle",
+          value: t("footer.whatsappCta"),
+          href: buildWhatsappUrl(settings.whatsappNumber, settings.whatsappPretext),
+          external: true,
+        }
+      : null,
+    settings.email
+      ? {
+          icon: "mail",
+          titleKey: "pages.emailTitle",
+          value: settings.email,
+          href: `mailto:${settings.email}`,
+          external: false,
+        }
+      : null,
+  ].filter(Boolean) as {
+    icon: string;
+    titleKey: string;
+    value: string;
+    href: string;
+    external: boolean;
+  }[];
 
   return (
     <section
@@ -92,11 +95,6 @@ export function ContactSection() {
                   <span className="block truncate text-sm font-bold text-forest">
                     {channel.value}
                   </span>
-                  {channel.placeholder ? (
-                    <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-dashed border-sun-600/60 bg-sun-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sun-700">
-                      {t("common.placeholder")}
-                    </span>
-                  ) : null}
                 </span>
                 <Icon
                   name="arrowRight"
@@ -107,23 +105,25 @@ export function ContactSection() {
             ))}
 
             {/* Hours */}
-            <div className="rounded-[28px] border border-sun-200 bg-sun-50 p-6 shadow-soft">
-              <h3 className="flex items-center gap-2 font-display text-lg font-extrabold text-forest">
-                <Icon name="clock" size={20} className="text-sun-700" />
-                {t("pages.hoursTitle")}
-              </h3>
-              <dl className="mt-4 flex flex-col gap-2">
-                {hoursRows.map((row) => (
-                  <div
-                    key={row.labelKey}
-                    className="flex items-center justify-between gap-3 border-b border-forest/10 pb-2 text-xs last:border-0"
-                  >
-                    <dt className="font-semibold text-ink-soft">{t(row.labelKey)}</dt>
-                    <dd className="font-bold text-forest">{t(row.valueKey)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            {settings.hours.length > 0 ? (
+              <div className="rounded-[28px] border border-sun-200 bg-sun-50 p-6 shadow-soft">
+                <h3 className="flex items-center gap-2 font-display text-lg font-extrabold text-forest">
+                  <Icon name="clock" size={20} className="text-sun-700" />
+                  {t("pages.hoursTitle")}
+                </h3>
+                <dl className="mt-4 flex flex-col gap-2">
+                  {settings.hours.map((row, idx) => (
+                    <div
+                      key={`${row.label}-${idx}`}
+                      className="flex items-center justify-between gap-3 border-b border-forest/10 pb-2 text-xs last:border-0"
+                    >
+                      <dt className="font-semibold text-ink-soft">{row.label}</dt>
+                      <dd className="font-bold text-forest">{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ) : null}
           </Reveal>
 
           {/* Address + map */}
@@ -134,42 +134,51 @@ export function ContactSection() {
                 {t("pages.visitTitle")}
               </h3>
               <address className="mt-4 not-italic text-sm leading-relaxed text-ink-soft">
-                <span className="block font-bold text-forest">{t("footer.address")}</span>
-                {t("footer.addressLine2")}
-                <br />
-                {t("footer.addressLine3")}
+                {settings.addressLine1 ? (
+                  <span className="block font-bold text-forest">{settings.addressLine1}</span>
+                ) : null}
+                {settings.addressLine2 ? (
+                  <>
+                    {settings.addressLine2}
+                    <br />
+                  </>
+                ) : null}
+                {settings.addressLine3}
               </address>
               <p className="mt-4 text-xs leading-relaxed text-ink-faint">
                 {t("pages.directionsBody")}
               </p>
             </div>
 
-            {/* Map placeholder frame */}
-            <div className="relative h-64 overflow-hidden rounded-[28px] border border-forest/10 bg-cream-100 shadow-soft">
-              <div aria-hidden="true" className="absolute inset-0 bg-grid opacity-50" />
-              <div
-                aria-hidden="true"
-                className="absolute -left-8 top-8 h-28 w-28 rounded-full bg-fresh-600/20 blur-2xl"
+            {/* Embedded Google Map */}
+            <div className="relative h-72 overflow-hidden rounded-[28px] border border-forest/15 bg-cream-100 shadow-soft">
+              <iframe
+                title={settings.mapPlaceholderTitle || "School location map"}
+                src={mapEmbedSrc}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="h-full w-full border-0"
               />
-              <div aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-forest/10" />
-              <div aria-hidden="true" className="absolute inset-y-0 left-1/3 w-px bg-forest/10" />
-              <div className="relative flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-forest text-sun">
-                  <Icon name="map" size={24} />
-                </span>
-                <p className="text-sm font-extrabold text-forest">{t("footer.mapPlaceholder")}</p>
-                <p className="max-w-xs text-[11px] leading-relaxed text-ink-faint">
-                  {t("footer.mapNote")}
-                </p>
-              </div>
+              <a
+                href={mapOpenHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-forest px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-wide text-white shadow-soft transition hover:bg-forest-800"
+              >
+                Open in Maps
+                <Icon name="arrowRight" size={13} />
+              </a>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-forest/10 bg-white/70 p-3">
-              <FootstepsIcon variant="primary" size={28} />
-              <p className="text-[11px] font-semibold leading-snug text-ink-soft">
-                {t("brand.tagline")}
-              </p>
-            </div>
+            {settings.tagline ? (
+              <div className="flex items-center gap-3 rounded-2xl border border-forest/10 bg-white/70 p-3">
+                <FootstepsIcon variant="primary" size={28} />
+                <p className="text-[11px] font-semibold leading-snug text-ink-soft">
+                  {settings.tagline}
+                </p>
+              </div>
+            ) : null}
           </Reveal>
         </div>
       </div>

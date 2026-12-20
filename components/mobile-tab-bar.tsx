@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { useI18n } from "@/components/language-provider";
-import { WHATSAPP_IS_PLACEHOLDER, whatsappLink } from "@/lib/site";
+import { useSiteSettings } from "@/components/site-settings-provider";
+import { buildWhatsappUrl } from "@/lib/site-settings";
 
 const tabs: { href: string; key: string; icon: IconName }[] = [
   { href: "/", key: "nav.home", icon: "home" },
@@ -22,6 +23,7 @@ const tabs: { href: string; key: string; icon: IconName }[] = [
  */
 export function MobileTabBar() {
   const { t } = useI18n();
+  const { settings } = useSiteSettings();
   const pathname = usePathname();
 
   const isActive = (href: string) =>
@@ -30,24 +32,22 @@ export function MobileTabBar() {
   return (
     <>
       {/* Floating WhatsApp quick-inquiry button (all screen sizes) */}
-      <a
-        href={whatsappLink(t("footer.whatsappPretext"))}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t("whatsapp.inquiry")}
-        title={
-          WHATSAPP_IS_PLACEHOLDER
-            ? `${t("whatsapp.inquiry")} (${t("common.placeholder")})`
-            : t("whatsapp.inquiry")
-        }
-        className="no-print fixed bottom-[88px] right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-fresh-600 text-white shadow-glow transition hover:scale-105 hover:bg-fresh-700 active:scale-95 lg:bottom-6 lg:right-6"
-      >
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 rounded-full bg-fresh-600 animate-pulse-ring"
-        />
-        <Icon name="whatsapp" size={26} className="relative" />
-      </a>
+      {settings.whatsappNumber ? (
+        <a
+          href={buildWhatsappUrl(settings.whatsappNumber, settings.whatsappPretext)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t("whatsapp.inquiry")}
+          title={t("whatsapp.inquiry")}
+          className="no-print fixed bottom-[88px] right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-fresh-600 text-white shadow-glow transition hover:scale-105 hover:bg-fresh-700 active:scale-95 lg:bottom-6 lg:right-6"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full bg-fresh-600 animate-pulse-ring"
+          />
+          <Icon name="whatsapp" size={26} className="relative" />
+        </a>
+      ) : null}
 
       {/* Bottom tab bar - mobile & small tablets only */}
       <nav

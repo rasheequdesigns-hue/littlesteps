@@ -3,9 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { useI18n } from "@/components/language-provider";
+import { useSiteSettings } from "@/components/site-settings-provider";
 import { Reveal } from "@/components/reveal";
 import { createEnquiry } from "@/lib/data-store";
-import { ENQUIRY_ENDPOINT, whatsappLink } from "@/lib/site";
+import { ENQUIRY_ENDPOINT } from "@/lib/site";
+import { buildWhatsappUrl } from "@/lib/site-settings";
 import {
   PlaceholderChip,
   SectionHeading,
@@ -47,6 +49,7 @@ function makeReference(): string {
 
 export function AdmissionsForm() {
   const { t } = useI18n();
+  const { settings } = useSiteSettings();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<Partial<Record<FieldName | "consent", string>>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -195,7 +198,7 @@ export function AdmissionsForm() {
 
               <div className="mt-6 flex flex-col gap-3 border-t border-white/15 pt-6">
                 <a
-                  href={whatsappLink(t("footer.whatsappPretext"))}
+                  href={buildWhatsappUrl(settings.whatsappNumber, settings.whatsappPretext)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`${buttonAccent} w-full`}
@@ -272,7 +275,8 @@ export function AdmissionsForm() {
 
                   <div className="mt-6 flex w-full flex-col gap-3 sm:flex-row">
                     <a
-                      href={whatsappLink(
+                      href={buildWhatsappUrl(
+                        settings.whatsappNumber,
                         `${t("footer.whatsappPretext")} (${t("admissions.success.refLabel")}: ${reference})`
                       )}
                       target="_blank"

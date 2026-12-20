@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { useI18n } from "@/components/language-provider";
+import { useSiteSettings } from "@/components/site-settings-provider";
 import { notices as defaultNotices, type NoticeCategory } from "@/lib/content";
 import { fetchNotices, type StoredNotice } from "@/lib/data-store";
-import { whatsappLink } from "@/lib/site";
+import { buildWhatsappUrl } from "@/lib/site-settings";
 import { PlaceholderChip, SectionHeading, Stagger, buttonAccent } from "@/components/ui";
 
 const categoryStyle: Record<NoticeCategory, string> = {
@@ -31,6 +32,7 @@ const initialNotices: StoredNotice[] = defaultNotices.map((n) => ({
 
 export function Announcements() {
   const { t, lang } = useI18n();
+  const { settings } = useSiteSettings();
   const [items, setItems] = useState<StoredNotice[]>(initialNotices);
   const [loaded, setLoaded] = useState(false);
 
@@ -158,7 +160,7 @@ export function Announcements() {
               </div>
               <div className="mt-6">
                 <a
-                  href={whatsappLink(t("footer.whatsappPretext"))}
+                  href={buildWhatsappUrl(settings.whatsappNumber, settings.whatsappPretext)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`${buttonAccent} w-full`}
